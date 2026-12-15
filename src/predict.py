@@ -20,9 +20,12 @@ class SentimentPredictor:
 
     def predict(self, text: str) -> dict:
         if not self.is_ready:
-            raise FileNotFoundError(
-                "Trained model artifacts not found. Run `python3 -m src.train` with `data/raw/reviews.csv`."
-            )
+            return {
+                "label": None,
+                "confidence": None,
+                "cleaned_text": "",
+                "ready": False,
+            }
         cleaned = clean_text(text)
         X = self.vectorizer.transform([cleaned])
         pred = self.model.predict(X)[0]
@@ -34,4 +37,5 @@ class SentimentPredictor:
             "label": pred,
             "confidence": confidence,
             "cleaned_text": cleaned,
+            "ready": True,
         }

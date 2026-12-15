@@ -6,15 +6,11 @@ st.title("🎬  Sentiment Analyzer")
 
 
 @st.cache_resource
-def load_predictor():
+def load_predictor(version: int = 4):
     return SentimentPredictor()
 
 
-try:
-    predictor = load_predictor()
-except FileNotFoundError as e:
-    st.error(str(e))
-    st.stop()
+predictor = load_predictor(version=4)
 
 if not predictor.is_ready:
     st.warning(
