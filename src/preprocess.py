@@ -1,7 +1,14 @@
 import re
 import spacy
 
-nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
+from spacy.cli import download as spacy_download
+
+MODEL_NAME = "en_core_web_sm"
+try:
+    nlp = spacy.load(MODEL_NAME, disable=["parser", "ner"])
+except OSError:
+    spacy_download(MODEL_NAME)
+    nlp = spacy.load(MODEL_NAME, disable=["parser", "ner"])
 
 # Preserve negation words so sentiment polarity is not inverted
 NEGATION_WORDS = {"no", "not", "nor", "never", "n't"}
