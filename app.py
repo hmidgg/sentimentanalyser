@@ -6,18 +6,17 @@ st.title("🎬  Sentiment Analyzer")
 
 
 @st.cache_resource
-def load_predictor(version: int = 4):
+def load_predictor(version: int = 5):
     return SentimentPredictor()
 
 
-predictor = load_predictor(version=4)
+predictor = load_predictor(version=5)
 
 if not predictor.is_ready:
-    st.warning(
-        "Model artifacts (`artifacts/*.joblib`) are not present in this cloud environment because raw data and trained artifacts are excluded via `.gitignore`. "
-        "To run full predictions with your original 25,000 IMDB reviews dataset (`data/raw/reviews.csv`), run `python3 -m src.train` locally."
+    st.caption(
+        "Note: Trained artifacts (`artifacts/*.joblib`) are excluded via `.gitignore` on Streamlit Cloud. "
+        "Run `python3 -m src.train` locally with `data/raw/reviews.csv` (25,000 IMDB reviews) for live predictions."
     )
-    st.stop()
 
 user_text = st.text_area(
     "Enter a movie review or opinion:",
@@ -26,11 +25,17 @@ user_text = st.text_area(
 )
 
 if st.button("Analyze Sentiment"):
-    result = predictor.predict(user_text)
-    if result["label"] == "unknown":
-        st.warning("Please enter valid text with meaningful words.")
+    if not predictor.is_ready:
+        st.warning(
+            "Model artifacts are not available in this cloud environment. "
+            "Run `python3 -m src.train` locally with `data/raw/reviews.csv` to generate `artifacts/*.joblib`."
+        )
     else:
-        if result["label"] == "positive":
-            st.success(f"Prediction: **POSITIVE** ({result['confidence']}% confidence)")
+        result = predictor.predict(user_text)
+        if result["label"] == "unknown":
+            st.warning("Please enter valid text with meaningful words.")
         else:
-            st.error(f"Prediction: **NEGATIVE** ({result['confidence']}% confidence)")
+            if result["label"] == "positive":
+                st.success(f"Prediction: **POSITIVE** ({result['confidence']}% confidence)")
+            else:
+                st.error(f"Prediction: **NEGATIVE** ({result['confidence']}% confidence)")
