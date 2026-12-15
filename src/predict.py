@@ -2,7 +2,6 @@ from pathlib import Path
 import joblib
 
 import config
-from src.preprocess import clean_text
 
 
 class SentimentPredictor:
@@ -26,6 +25,8 @@ class SentimentPredictor:
                 "cleaned_text": "",
                 "ready": False,
             }
+        from src.preprocess import clean_text
+
         cleaned = clean_text(text)
         X = self.vectorizer.transform([cleaned])
         pred = self.model.predict(X)[0]
