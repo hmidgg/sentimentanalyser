@@ -6,11 +6,11 @@ st.title("🎬  Sentiment Analyzer")
 
 
 @st.cache_resource
-def load_predictor(version: int = 6):
+def load_predictor(version: int = 7):
     return SentimentPredictor()
 
 
-predictor = load_predictor(version=6)
+predictor = load_predictor(version=7)
 
 if not predictor.is_ready:
     st.caption(
@@ -35,7 +35,9 @@ if st.button("Analyze Sentiment"):
         if result["label"] == "unknown":
             st.warning("Please enter valid text with meaningful words.")
         else:
+            raw_conf = result.get("confidence")
+            conf_str = f"{raw_conf * 100:.1f}%" if raw_conf is not None else "N/A"
             if result["label"] == "positive":
-                st.success(f"Prediction: **POSITIVE** ({result['confidence']}% confidence)")
+                st.success(f"Prediction: **POSITIVE** ({conf_str} confidence)")
             else:
-                st.error(f"Prediction: **NEGATIVE** ({result['confidence']}% confidence)")
+                st.error(f"Prediction: **NEGATIVE** ({conf_str} confidence)")
