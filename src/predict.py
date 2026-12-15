@@ -1,30 +1,37 @@
+from pathlib import Path
 import joblib
+
 import config
 from src.preprocess import clean_text
 
 
 class SentimentPredictor:
-    """Load saved TF-IDF vectorizer and classifier for inference."""
+    def __init__(self, model_path=None, vectorizer_path=None):
+        self.model_path = Path(model_path or config.MODEL_PATH)
+        self.vectorizer_path = Path(vectorizer_path or config.VECTORIZER_PATH)
+        self.model = None
+        self.vectorizer = None
+        self.is_ready = False
 
-    def __init__(self):
-        if not config.VECTORIZER_PATH.exists() or not config.MODEL_PATH.exists():
-            raise FileNotFoundError(
-                "Model artifacts not found. Run `python3 -m src.train` first."
-            )
-        self.vectorizer = joblib.load(config.VECTORIZER_PATH)
-        self.model = joblib.load(config.MODEL_PATH)
+        if self.model_path.exists() and self.vectorizer_path.exists():
+            self.model = joblib.load(self.model_path)
+            self.vectorizer = joblib.load(self.vectorizer_path)
+            self.is_ready = True
 
     def predict(self, text: str) -> dict:
+        if not self.is_ready:
+            raise FileNotFoundError(
+                "Trained model artifacts not found. Run `python3 -m src.train` with `data/raw/reviews.csv`."
+            )
         cleaned = clean_text(text)
-        if not cleaned:
-            return {"label": "unknown", "confidence": 0.0, "cleaned_text": ""}
-
-        features = self.vectorizer.transform([cleaned])
-        label = self.model.predict(features)[0]
-        confidence = float(self.model.predict_proba(features)[0].max())
-
+        X = self.vectorizer.transform([cleaned])
+        pred = self.model.predict(X)[0]
+        confidence = None
+        if hasattr(self.model, "predict_proba"):
+            probs = self.model.predict_proba(X)[0]
+            confidence = float(max(probs))
         return {
-            "label": label,
-            "confidence": round(confidence * 100, 2),
+            "label": pred,
+            "confidence": confidence,
             "cleaned_text": cleaned,
         }
