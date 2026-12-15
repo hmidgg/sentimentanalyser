@@ -6,11 +6,11 @@ st.title("🎬  Sentiment Analyzer")
 
 
 @st.cache_resource
-def load_predictor(version: int = 5):
+def load_predictor(version: int = 6):
     return SentimentPredictor()
 
 
-predictor = load_predictor(version=5)
+predictor = load_predictor(version=6)
 
 if not predictor.is_ready:
     st.caption(
